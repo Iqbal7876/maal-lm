@@ -1,0 +1,568 @@
+diff --git a/analysis_options.yaml b/analysis_options.yaml
+index cd20b16..9f442e1 100644
+--- a/analysis_options.yaml
++++ b/analysis_options.yaml
+@@ -10,3 +10,7 @@ analyzer:
+   exclude:
+     - build/**
+     - "**/build/**"
++    - android/**
++    - ios/**
++    - web/**
++    - macos/**
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 38248d1..be9bae5 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -32,9 +32,9 @@ if (file("google-services.json").exists()) {
+ }
+ 
+ android {
+-    namespace = "com.orailnoor.privatelm"
++    namespace = "com.maal.lm"
+     compileSdk = flutter.compileSdkVersion
+-    ndkVersion = flutter.ndkVersion
++    ndkVersion = "29.0.14206865"
+ 
+     packaging {
+         jniLibs {
+@@ -55,7 +55,7 @@ android {
+     }
+ 
+     defaultConfig {
+-        applicationId = "com.orailnoor.privatelm"
++        applicationId = "com.maal.lm"
+         minSdk = 28
+         targetSdk = flutter.targetSdkVersion
+         versionCode = flutter.versionCode
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index de1f799..b4c5881 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -18,7 +18,7 @@
+     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+ 
+     <application
+-        android:label="PrivateLM"
++        android:label="MAAL LM"
+         android:name="${applicationName}"
+         android:icon="@mipmap/ic_launcher"
+         android:largeHeap="true"
+diff --git a/android/app/src/main/kotlin/com/orailnoor/privatelm/BootReceiver.kt b/android/app/src/main/kotlin/com/maal/lm/BootReceiver.kt
+similarity index 95%
+rename from android/app/src/main/kotlin/com/orailnoor/privatelm/BootReceiver.kt
+rename to android/app/src/main/kotlin/com/maal/lm/BootReceiver.kt
+index a08b7f8..1e56f96 100644
+--- a/android/app/src/main/kotlin/com/orailnoor/privatelm/BootReceiver.kt
++++ b/android/app/src/main/kotlin/com/maal/lm/BootReceiver.kt
+@@ -1,4 +1,4 @@
+-package com.orailnoor.privatelm
++package com.maal.lm
+ 
+ import android.content.BroadcastReceiver
+ import android.content.Context
+diff --git a/android/app/src/main/kotlin/com/orailnoor/privatelm/MainActivity.kt b/android/app/src/main/kotlin/com/maal/lm/MainActivity.kt
+similarity index 99%
+rename from android/app/src/main/kotlin/com/orailnoor/privatelm/MainActivity.kt
+rename to android/app/src/main/kotlin/com/maal/lm/MainActivity.kt
+index 309abf9..729f439 100644
+--- a/android/app/src/main/kotlin/com/orailnoor/privatelm/MainActivity.kt
++++ b/android/app/src/main/kotlin/com/maal/lm/MainActivity.kt
+@@ -1,4 +1,4 @@
+-package com.orailnoor.privatelm
++package com.maal.lm
+ 
+ import android.app.AlertDialog
+ import android.app.AlarmManager
+diff --git a/android/gradle.properties b/android/gradle.properties
+index d5da727..0c566a8 100644
+--- a/android/gradle.properties
++++ b/android/gradle.properties
+@@ -1,6 +1,8 @@
+-org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
++org.gradle.jvmargs=-Xmx6G -XX:MaxMetaspaceSize=2G -XX:+HeapDumpOnOutOfMemoryError
++org.gradle.workers.max=1
++org.gradle.parallel=false
++kotlin.incremental=false
++kotlin.compiler.execution.strategy=in-process
+ android.useAndroidX=true
+-# This builtInKotlin flag was added automatically by Flutter migrator
+ android.builtInKotlin=false
+-# This newDsl flag was added automatically by Flutter migrator
+ android.newDsl=false
+diff --git a/android/gradle/wrapper/gradle-wrapper.properties b/android/gradle/wrapper/gradle-wrapper.properties
+index 20014ed..e6045a9 100644
+--- a/android/gradle/wrapper/gradle-wrapper.properties
++++ b/android/gradle/wrapper/gradle-wrapper.properties
+@@ -2,4 +2,4 @@ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-8.13-bin.zip
+diff --git a/lib/controllers/model_controller.dart b/lib/controllers/model_controller.dart
+index da2c2fe..746d717 100644
+--- a/lib/controllers/model_controller.dart
++++ b/lib/controllers/model_controller.dart
+@@ -1511,9 +1511,9 @@ class ModelController extends GetxController {
+                   padding: EdgeInsets.fromLTRB(0, 0, 0, 10)),
+               if (isCluster) ...[
+                 _buildTipRow(ctx, Icons.hub_outlined,
+-                    'On each worker, open PrivateLM > Phone cluster and check that Worker is on and shows its QR code.'),
++                    'On each worker, open MAAL LM > Phone cluster and check that Worker is on and shows its QR code.'),
+                 _buildTipRow(ctx, Icons.wifi_rounded,
+-                    'Keep every device on the same Wi-Fi. iPads must keep PrivateLM open.'),
++                    'Keep every device on the same Wi-Fi. iPads must keep MAAL LM open.'),
+               ] else ...[
+                 _buildTipRow(ctx, Icons.delete_outline_rounded,
+                     'Delete the model and try redownloading it completely.'),
+diff --git a/lib/controllers/settings_controller.dart b/lib/controllers/settings_controller.dart
+index 01f2d08..d68d1b4 100644
+--- a/lib/controllers/settings_controller.dart
++++ b/lib/controllers/settings_controller.dart
+@@ -664,10 +664,66 @@ class SettingsController extends GetxController {
+       }
+       final data = jsonDecode(response.body);
+       final rawModels = data['data'] as List? ?? [];
+-      nvidiaModels.value = rawModels
++      final catalog = rawModels
+           .map((model) => model is Map ? model['id']?.toString() : null)
+           .whereType<String>()
+           .toList();
++      // NVIDIA's catalog includes models not provisioned for this account
++      // (they 404 with "Function ... Not found for account"). Probe a
++      // shortlist of common chat models with a 1-token request and put the
++      // ones that actually answer first; if the selected model is broken,
++      // switch to the first working one automatically.
++      const candidates = [
++        'meta/llama-3.3-70b-instruct',
++        'meta/llama-3.1-70b-instruct',
++        'meta/llama-3.1-8b-instruct',
++        'nvidia/llama-3.3-nemotron-super-49b-v1',
++        'nvidia/llama-3.1-nemotron-70b-instruct',
++        'qwen/qwen2.5-coder-32b-instruct',
++        'deepseek-ai/deepseek-r1',
++        'mistralai/mixtral-8x7b-instruct-v0.1',
++      ];
++      final working = <String>[];
++      for (final candidate in candidates) {
++        if (!catalog.contains(candidate)) continue;
++        try {
++          final probe = await http
++              .post(
++                Uri.parse('${AppConstants.nvidiaEndpoint}/chat/completions'),
++                headers: {
++                  'Authorization': 'Bearer ${nvidiaKey.value.trim()}',
++                  'Content-Type': 'application/json',
++                },
++                body: jsonEncode({
++                  'model': candidate,
++                  'messages': [
++                    {'role': 'user', 'content': 'hi'}
++                  ],
++                  'max_tokens': 1,
++                }),
++              )
++              .timeout(const Duration(seconds: 20));
++          if (probe.statusCode == 200) working.add(candidate);
++        } catch (_) {
++          // Probe failure just means we cannot confirm it; keep catalog.
++        }
++      }
++      nvidiaModels.value = [
++        ...working,
++        ...catalog.where((m) => !working.contains(m)),
++      ];
++      if (working.isNotEmpty && !working.contains(nvidiaModel.value)) {
++        // Only auto-switch when the current pick is a known-broken style
++        // pick or missing from the catalog, to respect a deliberate choice
++        // of another catalog model.
++        final current = nvidiaModel.value;
++        final knownBroken = current.contains('nemotron-3-ultra') ||
++            current.contains('starcoder2') ||
++            !catalog.contains(current);
++        if (knownBroken) {
++          await setCloudModel('nvidia', working.first);
++        }
++      }
+     } catch (e) {
+       Get.find<AppLogService>()
+           .warning('NVIDIA model list request failed', details: e);
+diff --git a/lib/core/constants.dart b/lib/core/constants.dart
+index 4cb8e2a..23df45b 100644
+--- a/lib/core/constants.dart
++++ b/lib/core/constants.dart
+@@ -80,7 +80,7 @@ class AppConstants {
+   static const double defaultTemperature = 0.7;
+   static const int defaultMaxTokens = 1024;
+   static const int defaultContextSize = 2048;
+-  static const String defaultLiteRtPerformanceMode = 'auto_fast';
++  static const String defaultLiteRtPerformanceMode = 'cpu_safe';
+   static const int defaultImageSteps = 1;
+   static const bool defaultImageGenForceCpu = true;
+   static const int defaultImageGenGpuGuardMb = 1843; // 1.8 GB
+diff --git a/lib/main.dart b/lib/main.dart
+index 60cb735..c2ce460 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -133,7 +133,7 @@ void main() {
+     // Keep last model as a quick-load option, but do not auto-load on startup.
+     _validateLastModel();
+ 
+-    runApp(const PrivateLMApp());
++    runApp(const MaalLmApp());
+ 
+     // Apply system UI after frame is rendered so Get.mediaQuery is available
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+@@ -217,8 +217,8 @@ void _autoConfigureForDevice() {
+       'maxTokens=${device.recommendedMaxTokens} for ${device.totalRamGB.value.toStringAsFixed(1)}GB RAM');
+ }
+ 
+-class PrivateLMApp extends StatelessWidget {
+-  const PrivateLMApp({super.key});
++class MaalLmApp extends StatelessWidget {
++  const MaalLmApp({super.key});
+ 
+   @override
+   Widget build(BuildContext context) {
+@@ -227,7 +227,7 @@ class PrivateLMApp extends StatelessWidget {
+       final themeMode = settings.themeMode.value;
+       final scale = settings.fontScale.value; // read here → Obx tracks it
+       return GetMaterialApp(
+-        title: 'PrivateLM',
++        title: 'MAAL LM',
+         debugShowCheckedModeBanner: false,
+         theme: AppTheme.lightTheme,
+         darkTheme: AppTheme.darkTheme,
+diff --git a/lib/services/cloud_service.dart b/lib/services/cloud_service.dart
+index 6239f38..81eb07c 100644
+--- a/lib/services/cloud_service.dart
++++ b/lib/services/cloud_service.dart
+@@ -208,6 +208,39 @@ class CloudService extends GetxService {
+     }
+   }
+ 
++
++  /// Human-readable error instead of raw provider JSON. NVIDIA lists many
++  /// catalog models that are not provisioned for a given account; picking
++  /// one returns 404 "Function ... Not found for account" even though the
++  /// API key is valid. Explain that in Bengali and point to a working model.
++  String _friendlyHttpError(String providerLabel, int status, String body) {
++    Get.find<AppLogService>().warning(
++      '$providerLabel HTTP $status',
++      details: body,
++    );
++    if (status == 404 && providerLabel == 'NVIDIA NIM') {
++      return 'ERROR: এই NVIDIA মডেলটা ($_model) তোমার অ্যাকাউন্টে চালু নেই। '
++          'API key ঠিক আছে — সমস্যা মডেলটায়। Models → Cloud → NVIDIA থেকে '
++          'meta/llama-3.3-70b-instruct বা meta/llama-3.1-8b-instruct বেছে নাও, '
++          'ওগুলো সাধারণত সব অ্যাকাউন্টে চলে।';
++    }
++    if (status == 401 || status == 403) {
++      return 'ERROR: $providerLabel API key গ্রহণ করেনি ($status)। '
++          'Settings-এ key-টা ঠিকমতো বসানো আছে কিনা দেখো।';
++    }
++    if (status == 429) {
++      return 'ERROR: $providerLabel-এর সীমা শেষ বা একটু বেশি চাপ পড়েছে (429)। '
++          'কিছুক্ষণ পরে আবার চেষ্টা করো।';
++    }
++    if (status >= 500) {
++      return 'ERROR: $providerLabel সার্ভারে সমস্যা ($status)। পরে আবার চেষ্টা করো।';
++    }
++    // Short, trimmed detail only — never dump raw JSON into the chat.
++    var detail = body.trim();
++    if (detail.length > 180) detail = '${detail.substring(0, 180)}…';
++    return 'ERROR: $providerLabel returned $status — $detail';
++  }
++
+   Map<String, String> get _openAICompatibleExtraHeaders {
+     if (_provider == 'openrouter') {
+       return const {
+@@ -476,7 +509,7 @@ class CloudService extends GetxService {
+     );
+ 
+     if (response.statusCode != 200) {
+-      return 'ERROR: NVIDIA NIM returned ${response.statusCode} — ${response.body}';
++      return _friendlyHttpError('NVIDIA NIM', response.statusCode, response.body);
+     }
+ 
+     final data = jsonDecode(response.body);
+@@ -568,7 +601,7 @@ class CloudService extends GetxService {
+     );
+ 
+     if (response.statusCode != 200) {
+-      return 'ERROR: $providerLabel returned ${response.statusCode} — ${response.body}';
++      return _friendlyHttpError(providerLabel, response.statusCode, response.body);
+     }
+ 
+     final data = jsonDecode(response.body);
+@@ -606,7 +639,7 @@ class CloudService extends GetxService {
+       final response = await client.send(request).timeout(_connectTimeout);
+       if (response.statusCode != 200) {
+         final body = await response.stream.bytesToString();
+-        return 'ERROR: $providerLabel returned ${response.statusCode} — $body';
++        return _friendlyHttpError(providerLabel, response.statusCode, body);
+       }
+ 
+       final buffer = StringBuffer();
+diff --git a/lib/services/cluster_service.dart b/lib/services/cluster_service.dart
+index 3bc663b..0c0e887 100644
+--- a/lib/services/cluster_service.dart
++++ b/lib/services/cluster_service.dart
+@@ -116,7 +116,7 @@ class ClusterService extends GetxService {
+       refreshWorkerStatus().then((_) {
+         if (worker.value.running) _watchWorker();
+       });
+-      // A worker runs at full speed only while PrivateLM is on screen (it
++      // A worker runs at full speed only while MAAL LM is on screen (it
+       // borrows the app's priority), so keep the screen on while sharing.
+       ever<ClusterWorkerStatus>(worker, (_) => _updateKeepScreenOn());
+       ever<bool>(serving, (_) => _updateKeepScreenOn());
+@@ -146,7 +146,7 @@ class ClusterService extends GetxService {
+     if (next == role) return;
+     if (next != ClusterRole.worker && role == ClusterRole.worker) {
+       if (workerStopsWithApp) {
+-        showToast('Still sharing', 'Close PrivateLM to stop sharing this device.');
++        showToast('Still sharing', 'Close MAAL LM to stop sharing this device.');
+         return;
+       }
+       await stopWorker();
+@@ -242,7 +242,7 @@ class ClusterService extends GetxService {
+     final host = params['host'];
+     final port = int.tryParse(params['port'] ?? '');
+     if (uri == null || uri.scheme != _qrScheme || host == null || port == null) {
+-      return 'That isn\'t a PrivateLM worker code';
++      return 'That isn\'t a MAAL LM worker code';
+     }
+     return _add(ClusterWorker(
+       name: params['name'] ?? host,
+diff --git a/lib/services/image_generation_notification_service.dart b/lib/services/image_generation_notification_service.dart
+index 255e7e1..99f8f77 100644
+--- a/lib/services/image_generation_notification_service.dart
++++ b/lib/services/image_generation_notification_service.dart
+@@ -154,7 +154,7 @@ class ImageGenerationNotificationService {
+     await _notifications.show(
+       _progressNotificationId,
+       'Image generation failed',
+-      'Open PrivateLM to check the error and try again.',
++      'Open MAAL LM to check the error and try again.',
+       const NotificationDetails(
+         android: AndroidNotificationDetails(
+           _channelId,
+diff --git a/lib/services/image_generation_notification_service_native.dart b/lib/services/image_generation_notification_service_native.dart
+index dcfdaa8..7b3cb21 100644
+--- a/lib/services/image_generation_notification_service_native.dart
++++ b/lib/services/image_generation_notification_service_native.dart
+@@ -149,7 +149,7 @@ class ImageGenerationNotificationService {
+     await _notifications.show(
+       _progressNotificationId,
+       'Image generation failed',
+-      'Open PrivateLM to check the error and try again.',
++      'Open MAAL LM to check the error and try again.',
+       const NotificationDetails(
+         android: AndroidNotificationDetails(
+           _channelId,
+diff --git a/lib/services/update_service.dart b/lib/services/update_service.dart
+index 2e60cc0..2d4af48 100644
+--- a/lib/services/update_service.dart
++++ b/lib/services/update_service.dart
+@@ -57,7 +57,7 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+   final totalBytes = 0.obs;
+   final lastError = ''.obs;
+   final needsInstallPermission = false.obs;
+-  final autoCheck = true.obs;
++  final autoCheck = false.obs; // MAAL LM: upstream APK has a different package id
+   final lastCheck = Rxn<DateTime>();
+ 
+   int? _downloadId;
+@@ -70,8 +70,8 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+   void onInit() {
+     super.onInit();
+     autoCheck.value = _hive.getSetting<bool>(AppConstants.keyAutoUpdateCheck,
+-            defaultValue: true) ??
+-        true;
++            defaultValue: false) ??
++        false;
+     final last = _hive.getSetting<int>(AppConstants.keyLastUpdateCheck);
+     if (last != null) {
+       lastCheck.value = DateTime.fromMillisecondsSinceEpoch(last);
+@@ -150,7 +150,7 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+       state.value = UpdateState.idle;
+       if (manual && !newer) {
+         showToast('You\'re up to date',
+-            'PrivateLM ${currentVersion.value} is the latest version.',
++            'MAAL LM ${currentVersion.value} is the latest version.',
+             tone: ToastTone.success);
+       }
+       return availableUpdate.value;
+@@ -179,7 +179,7 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+       version: _normalize(tag),
+       name: (json['name'] as String?)?.trim().isNotEmpty == true
+           ? json['name'] as String
+-          : 'PrivateLM $tag',
++          : 'MAAL LM $tag',
+       notes: json['body'] as String? ?? '',
+       pageUrl: json['html_url'] as String? ?? '',
+       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+@@ -336,7 +336,7 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+   // ── Files ─────────────────────────────────────────────────────────────
+ 
+   static String _fileName(String apkName, String version) =>
+-      'PrivateLM-$version-$apkName';
++      'MAAL LM-$version-$apkName';
+ 
+   Future<Directory?> _updatesDir() async {
+     final base = await getExternalStorageDirectory();
+@@ -359,7 +359,7 @@ class UpdateService extends GetxService with WidgetsBindingObserver {
+       await for (final f in dir.list()) {
+         if (f is! File) continue;
+         final m =
+-            RegExp(r'PrivateLM-([\d.]+)-').firstMatch(f.uri.pathSegments.last);
++            RegExp(r'MAAL LM-([\d.]+)-').firstMatch(f.uri.pathSegments.last);
+         if (m == null ||
+             compareVersions(m.group(1)!, currentVersion.value) <= 0) {
+           await f.delete();
+diff --git a/lib/views/chat_view.dart b/lib/views/chat_view.dart
+index dfcd572..6856c9f 100644
+--- a/lib/views/chat_view.dart
++++ b/lib/views/chat_view.dart
+@@ -125,7 +125,7 @@ class ChatView extends GetView<ChatController> {
+         if (controller.messages.isEmpty) {
+           return Padding(
+             padding: const EdgeInsets.only(right: 16),
+-            child: Text('PrivateLM',
++            child: Text('MAAL LM',
+                 style: GoogleFonts.inter(
+                     fontWeight: FontWeight.w700,
+                     fontSize: 18,
+diff --git a/lib/views/cluster_view.dart b/lib/views/cluster_view.dart
+index 3e7b613..7abbfce 100644
+--- a/lib/views/cluster_view.dart
++++ b/lib/views/cluster_view.dart
+@@ -87,7 +87,7 @@ class _ClusterViewState extends State<ClusterView> {
+                   'phones on the same Wi-Fi.\n\n'
+                   'Master: the phone you chat on. It runs the model.\n'
+                   'Worker: a phone that lends its memory to the master.'
+-              : 'Help an Android phone running PrivateLM run models too big for '
++              : 'Help an Android phone running MAAL LM run models too big for '
+                   'it alone: choose Worker, then scan this device\'s QR code '
+                   'from that phone.',
+           icon: Icons.hub_outlined,
+@@ -162,7 +162,7 @@ class _ClusterViewState extends State<ClusterView> {
+       if (s.throttled) ...[
+         AppNotice(
+           'Android is slowing this worker down (slow cores only), which slows '
+-          'the whole cluster. Set PrivateLM\'s battery use to Unrestricted, '
++          'the whole cluster. Set MAAL LM\'s battery use to Unrestricted, '
+           'then turn Worker off and on.',
+           icon: Icons.speed_rounded,
+           color: t.orange,
+@@ -180,9 +180,9 @@ class _ClusterViewState extends State<ClusterView> {
+       ],
+       AppCard(padding: const EdgeInsets.fromLTRB(16, 24, 16, 20), child: body),
+       SectionFootnote(ClusterService.workerStopsWithApp
+-          ? 'Keep this device plugged in, on the same Wi-Fi, with PrivateLM open: '
+-              'iOS pauses apps in the background. Close PrivateLM to stop sharing.'
+-          : 'Keep this phone plugged in and on the same Wi-Fi, with PrivateLM '
++          ? 'Keep this device plugged in, on the same Wi-Fi, with MAAL LM open: '
++              'iOS pauses apps in the background. Close MAAL LM to stop sharing.'
++          : 'Keep this phone plugged in and on the same Wi-Fi, with MAAL LM '
+               'open: the screen stays on while sharing, because Android slows '
+               'background work. Set Phone cluster to Off to stop.'),
+     ];
+diff --git a/lib/views/settings_view.dart b/lib/views/settings_view.dart
+index 6d1d09f..580c309 100644
+--- a/lib/views/settings_view.dart
++++ b/lib/views/settings_view.dart
+@@ -150,7 +150,7 @@ class SettingsView extends GetView<SettingsController> {
+                   child: Image.asset('assets/icons/appicon.png',
+                       width: 32, height: 32),
+                 ),
+-                title: 'PrivateLM',
++                title: 'MAAL LM',
+                 subtitle: controller.appVersion.value.isEmpty
+                     ? 'by orailnoor & techjarves'
+                     : 'Version ${controller.appVersion.value} · by orailnoor & techjarves',
+diff --git a/lib/widgets/image_viewer.dart b/lib/widgets/image_viewer.dart
+index a4c7f76..33a460e 100644
+--- a/lib/widgets/image_viewer.dart
++++ b/lib/widgets/image_viewer.dart
+@@ -74,7 +74,7 @@ class _ImageViewerState extends State<ImageViewer> {
+       await file.writeAsBytes(_bytes);
+       await Share.shareXFiles(
+         [XFile(file.path)],
+-        text: 'Generated with PrivateLM',
++        text: 'Generated with MAAL LM',
+       );
+     } catch (e) {
+       if (mounted) {
+diff --git a/lib/widgets/update_sheet.dart b/lib/widgets/update_sheet.dart
+index 058454b..b8c43a5 100644
+--- a/lib/widgets/update_sheet.dart
++++ b/lib/widgets/update_sheet.dart
+@@ -41,7 +41,7 @@ class UpdateSheet extends StatelessWidget {
+                       color: t.text)),
+               const SizedBox(height: 2),
+               Text(
+-                  'PrivateLM ${release.version}'
++                  'MAAL LM ${release.version}'
+                   '${release.apkSize > 0 ? ' · ${_mb(release.apkSize)}' : ''}'
+                   '${updates.currentVersion.value.isNotEmpty ? ' · you have ${updates.currentVersion.value}' : ''}',
+                   style: t.caption),
+@@ -82,7 +82,7 @@ class UpdateSheet extends StatelessWidget {
+         const SizedBox(height: 16),
+         if (updates.needsInstallPermission.value) ...[
+           const AppNotice(
+-            'Allow PrivateLM to install apps, then come back. '
++            'Allow MAAL LM to install apps, then come back. '
+             'The installer opens automatically.',
+             icon: Icons.lock_open_rounded,
+           ),
+diff --git a/local_plugins/llama_flutter_android/android/build.gradle.kts b/local_plugins/llama_flutter_android/android/build.gradle.kts
+index 85c077b..9b2b879 100644
+--- a/local_plugins/llama_flutter_android/android/build.gradle.kts
++++ b/local_plugins/llama_flutter_android/android/build.gradle.kts
+@@ -11,8 +11,8 @@ buildscript {
+     }
+ 
+     dependencies {
+-        classpath("com.android.tools.build:gradle:8.9.1")
+-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0")
++        classpath("com.android.tools.build:gradle:8.11.1")
++        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20")
+     }
+ }
+ 
+@@ -29,6 +29,7 @@ plugins {
+ }
+ 
+ android {
++    ndkVersion = "29.0.14206865"
+     namespace = "com.write4me.llama_flutter_android"
+     
+     // Target Android 15 with 16KB page size support
+diff --git a/local_plugins/sd_flutter_android/android/build.gradle b/local_plugins/sd_flutter_android/android/build.gradle
+index d733fda..94509db 100644
+--- a/local_plugins/sd_flutter_android/android/build.gradle
++++ b/local_plugins/sd_flutter_android/android/build.gradle
+@@ -25,6 +25,7 @@ apply plugin: "com.android.library"
+ apply plugin: "kotlin-android"
+ 
+ android {
++    ndkVersion '29.0.14206865'
+     namespace = "com.example.sd_flutter_android"
+ 
+     compileSdk = 36
+diff --git a/pubspec.yaml b/pubspec.yaml
+index f9153ce..628ac83 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: privatelm
+ description: AI Chat — Local/Cloud LLM Assistant
+ publish_to: "none"
+-version: 1.0.7+7
++version: 1.0.8+8
+ 
+ environment:
+   sdk: ">=3.3.0 <4.0.0"
